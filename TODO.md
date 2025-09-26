@@ -1,0 +1,3 @@
+- [x] Fix app.py to use custom trained model and clean code
+- [x] Install dependencies from requirements.txt
+- [x] Run the Streamlit app
