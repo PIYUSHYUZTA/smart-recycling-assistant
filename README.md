@@ -4,7 +4,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-![Ultralytics YOLOv8](https://img.shields.io/badge/Ultralytics%20YOLOv8-111F68?style=flat-square&logo=ultralytics&logoColor=white)
+![YOLOv8](https://img.shields.io/badge/YOLOv8-111F68?style=flat-square&logo=ultralytics&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 
 This Streamlit app finds objects in a picture with a YOLOv8 model, draws a box around each one and shows how sure it is. It is a first step toward an app that helps people sort their waste.
