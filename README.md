@@ -21,9 +21,9 @@ Today it recognizes 80 kinds of everyday objects, including bottles, cups, banan
 
 ## Screenshot
 
-![Smart Recycling Assistant screenshot](docs/screenshot.png)
+<img src="docs/screenshot.jpg" width="640" alt="The app's result for a photo of a desk: tv 0.91, bottle 0.74, bowl 0.41, book 0.28 and teddy bear 0.26, each with a box around it">
 
-<!-- Placeholder image: replace docs/screenshot.png with a real screenshot and keep the same file name. -->
+It finds the screen, the bottle and the bowl, but it takes the drink can on the shelf for a book. That's why training on photos of real waste comes next.
 
 ## Quick start
 
@@ -72,7 +72,7 @@ Today it recognizes 80 kinds of everyday objects, including bottles, cups, banan
 
 **With a photo**
 
-1. Keep **Upload Image** selected and choose a JPG or PNG file. The `datasets/valid/images` folder has 20 pictures to try, such as `000000000643.jpg`, where it finds a bottle, a bowl and a book.
+1. Keep **Upload Image** selected and choose a JPG or PNG file. The `datasets/valid/images` folder has 20 pictures to try, such as `000000000643.jpg`, where it finds a bottle and a bowl.
 2. The app shows your photo with a box around each object. The list below it gives the name and a confidence score from 0 to 1.
 
 **With a webcam**
@@ -102,7 +102,6 @@ Treat these numbers as optimistic. The set is very small, and the base model had
 
 ## Troubleshooting
 
-- **A yellow note says `use_column_width` was removed:** you can ignore it. It comes from newer Streamlit versions and doesn't affect detection.
 - **The page shows "An Application Control policy has blocked this file":** Smart App Control on Windows 11 doesn't recognize the newest PyTorch release yet. Install an earlier one with `venv\Scripts\python -m pip install torch==2.9.1 torchvision==0.24.1`, then start the app again.
 - **The first photo takes a while:** the model loads on first use. The next photos are much faster.
 - **"Failed to grab frame from webcam":** close other apps that use the camera, then tick **Start Webcam** again.

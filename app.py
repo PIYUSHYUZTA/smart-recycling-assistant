@@ -32,7 +32,7 @@ if option == "Upload Image":
         annotated_image_rgb = cv2.cvtColor(annotated_image, cv2.COLOR_BGR2RGB)
         
         # Display the result
-        st.image(annotated_image_rgb, caption="Detected Objects", use_column_width=True)
+        st.image(annotated_image_rgb, caption="Detected Objects")
         
         # Show detections
         if results[0].boxes:
