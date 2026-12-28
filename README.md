@@ -141,13 +141,27 @@ Everything is in [notebooks/waste_classifier.ipynb](notebooks/waste_classifier.i
    ```
 
 2. Download the photos from the [RealWaste page](https://archive.ics.uci.edu/dataset/908/realwaste) (656.6 MB) and unpack them into `data/realwaste`, so that there is a folder `data/realwaste/realwaste-main/RealWaste`.
-3. Open the notebook in VS Code or Jupyter, choose the Python from `venv` and run all cells. The first run also downloads the two pre-trained networks (about 110 MB).
+3. Download 128 everyday photos (7 MB). The notebook uses them to check how often the network is sure about a photo without any waste.
+
+   Windows:
+
+   ```powershell
+   venv\Scripts\python setup_dataset.py
+   ```
+
+   macOS or Linux:
+
+   ```bash
+   venv/bin/python setup_dataset.py
+   ```
+
+4. Open the notebook in VS Code or Jupyter, choose the Python from `venv` and run all cells. The first run also downloads the two pre-trained networks (about 110 MB).
 
 [notebooks/split.csv](notebooks/split.csv) lists which photo was used for training, validation or testing.
 
 ## About the object detection
 
-The weights in `runs/detect/train2/weights/best.pt` come from YOLOv8n, fine-tuned on COCO128, a public sample of 128 photos (108 for training, 20 for validation).
+The weights in `runs/detect/train2/weights/best.pt` come from YOLOv8n, fine-tuned on [COCO128](https://docs.ultralytics.com/datasets/detect/coco128/), a public sample of 128 photos (108 for training, 20 for validation).
 
 | Measure | Result on the 20 validation photos |
 | --- | --- |
