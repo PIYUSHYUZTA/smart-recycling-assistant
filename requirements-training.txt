@@ -1,0 +1,6 @@
+# Extra packages for notebooks/waste_classifier.ipynb. Install requirements.txt first.
+# The results in the README were made with these versions, torch 2.9.1 and torchvision 0.24.1.
+ipykernel==7.4.0
+matplotlib==3.11.2
+pandas==3.1.2
+scikit-learn==1.7.2

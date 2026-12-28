@@ -3,3 +3,7 @@ datasets/
 runs/
 __pycache__/
 *.pyc
+
+# Photos for the waste classifier and Jupyter's backup files
+data/
+.ipynb_checkpoints/
