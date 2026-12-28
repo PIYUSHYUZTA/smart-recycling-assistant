@@ -209,6 +209,12 @@ The photos are from **RealWaste** by Sam Single, Saeid Iranmanesh and Raad Raad,
 - Paper: [RealWaste: A Novel Real-Life Data Set for Landfill Waste Classification Using Deep Learning](https://www.mdpi.com/2078-2489/14/12/633), Information, 2023
 - License: the UCI page says CC BY 4.0, the authors' own README says CC BY-NC-SA 4.0. To be safe, use the photos and the classifier for non-commercial purposes only.
 
+## License
+
+The code is under the [GNU AGPL 3.0](LICENSE), because the object detection builds on Ultralytics YOLO, which has the same license. If you share a changed version or run one online for others, offer them its source code under this license too.
+
+The photos and the trained waste classifier are for non-commercial use only. The [credits](#credits) explain why.
+
 ## Author
 
 Piyush Nawani · [GitHub](https://github.com/PIYUSHYUZTA) · [LinkedIn](https://www.linkedin.com/in/piyush-nawani-b60030249)
