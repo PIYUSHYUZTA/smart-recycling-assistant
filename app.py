@@ -2,6 +2,8 @@ import os
 
 os.environ["YOLO_AUTOINSTALL"] = "false"  # otherwise Ultralytics installs an extra package when a photo can't be read
 
+from urllib.parse import urlparse
+
 import streamlit as st
 import cv2
 from PIL import Image
@@ -10,11 +12,23 @@ import numpy as np
 
 from waste_model import WasteClassifier
 
+REPOSITORY = "https://github.com/PIYUSHYUZTA/smart-recycling-assistant"
+
+st.set_page_config(page_title="Smart Recycling Assistant")
+
 
 @st.cache_resource
 def load_models():
     """Load both models once and keep them: YOLOv8 finds objects, the classifier names the kind of waste."""
     return YOLO('runs/detect/train2/weights/best.pt'), WasteClassifier()
+
+
+def opened_on_this_computer():
+    """True if the page is open on the computer that runs the app, False online.
+
+    The webcam mode uses the camera of the computer that runs the app. Online, that is a server without a camera.
+    """
+    return urlparse(st.context.url or "").hostname in ("localhost", "127.0.0.1", "::1")
 
 
 try:
@@ -24,9 +38,17 @@ except Exception as e:
     st.stop()
 
 st.title("AI-Powered Smart Recycling Assistant")
-st.write("Upload an image of a waste item or use webcam for real-time detection.")
 
-option = st.radio("Choose input method:", ("Upload Image", "Webcam"))
+if opened_on_this_computer():
+    st.write("Upload an image of a waste item or use webcam for real-time detection.")
+    option = st.radio("Choose input method:", ("Upload Image", "Webcam"))
+else:
+    st.write("Upload a photo of a waste item to find out what kind of waste it is. Your photo isn't saved.")
+    st.caption(
+        "The webcam mode isn't available online, because the server has no camera. "
+        f"It works when you [run the app on your own computer]({REPOSITORY}#quick-start)."
+    )
+    option = "Upload Image"
 
 if option == "Upload Image":
     uploaded_file = st.file_uploader("Choose an image...", type=["jpg", "jpeg", "png"])
@@ -106,3 +128,9 @@ elif option == "Webcam":
         st.write('Webcam is stopped.')
         # Release the webcam resource when the loop is not running
         cap.release()
+
+st.divider()
+st.caption(
+    "The classifier learned from the [RealWaste](https://doi.org/10.24432/C5SS4G) photos by Sam Single, Saeid Iranmanesh "
+    f"and Raad Raad. For non-commercial use only. [Code and test results on GitHub]({REPOSITORY})"
+)

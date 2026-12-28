@@ -1,0 +1,31 @@
+# The packages for the online version, which runs on a Linux server of Streamlit Community Cloud.
+# To install the app on your own computer, use requirements.txt instead.
+#
+# The server reads uv.lock, which lists the exact version of every package. After a change in this file, run "uv lock".
+
+[project]
+name = "smart-recycling-assistant"
+version = "1.0.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy==2.5.5",
+    "pillow==13.0.0",
+    "streamlit==1.69.0",
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+    "ultralytics-opencv-headless==8.4.264",  # YOLO with an OpenCV that needs no screen
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+# The server has no graphics card. This source has a PyTorch without graphics card support, which is much smaller.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
