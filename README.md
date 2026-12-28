@@ -201,6 +201,10 @@ For nine test photos, one of each kind, the online version gave the same answers
 - Add more photos of metal packaging and garden waste, two common sources of mistakes
 - Show which bin each kind belongs in
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start. If you're looking for a first task, try an issue marked [good first issue](https://github.com/PIYUSHYUZTA/smart-recycling-assistant/labels/good%20first%20issue).
+
 ## Credits
 
 The photos are from **RealWaste** by Sam Single, Saeid Iranmanesh and Raad Raad, collected at the Whyte's Gully Waste and Resource Recovery facility in Wollongong, Australia. The photos in the notebook and in the screenshot come from this dataset too.
