@@ -9,6 +9,8 @@
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-111F68?style=flat-square&logo=ultralytics&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 
+**[Try it online](https://smart-recycling-assistant.streamlit.app)**: upload a photo of waste and see the answer in your browser, without installing anything. After 12 hours without visitors, the app falls asleep. If that has happened, click **Yes, get this app back up!** and wait about a minute.
+
 This Streamlit app looks at a photo with two models. A classifier that I trained on 2,253 photos of real waste names the kind of waste, or says that it isn't sure. A YOLOv8 model also finds everyday objects and draws a box around each one.
 
 On photos of waste it had never seen, the classifier got **82%** right. [How I measured that](#how-good-is-it) matters as much as the number.
@@ -17,7 +19,7 @@ On photos of waste it had never seen, the classifier got **82%** right. [How I m
 
 - Tells nine kinds of waste apart: cardboard, food, glass, metal, paper, plastic, textiles, vegetation and other trash
 - Shows its confidence and says "not sure" instead of guessing
-- Finds 80 kinds of everyday objects in photos and live through your webcam
+- Finds 80 kinds of everyday objects in photos and, on your own computer, live through your webcam
 - Includes both trained models, so you can use it without training anything
 - Runs without a graphics card
 
@@ -26,6 +28,8 @@ On photos of waste it had never seen, the classifier got **82%** right. [How I m
 <img src="docs/screenshot.jpg" width="640" alt="The app's result for a photo of a wine bottle: glass with 99% confidence. Below, the photo with a box around the bottle, labelled bottle 0.89">
 
 ## Quick start
+
+To use the webcam or change the code, run the app on your own computer.
 
 **You need:** [Python](https://www.python.org/downloads/) 3.11 to 3.13, [Git](https://git-scm.com) and about 2 GB of free disk space.
 
@@ -72,10 +76,10 @@ On photos of waste it had never seen, the classifier got **82%** right. [How I m
 
 **With a photo**
 
-1. Keep **Upload Image** selected and choose a JPG or PNG file. It works best with a single item, photographed from above on a plain background.
+1. Choose a JPG or PNG file. On your own computer, keep **Upload Image** selected for this. It works best with a single item, photographed from above on a plain background.
 2. At the top you see the kind of waste and the confidence. Below, the app shows your photo with a box around each everyday object it found.
 
-**With a webcam**
+**With a webcam, only on your own computer**
 
 1. Select **Webcam** and tick **Start Webcam**.
 2. Hold an object in front of the camera. The app draws a box around it. The kind of waste is only shown for uploaded photos.
@@ -154,12 +158,22 @@ The weights in `runs/detect/train2/weights/best.pt` come from YOLOv8n, fine-tune
 
 Treat these numbers as optimistic. The set is very small, and the base model had already seen these photos during its original training.
 
+## How the online version works
+
+The app runs on [Streamlit Community Cloud](https://streamlit.io/cloud), which is free for public apps. When I push a change to `main`, it updates itself.
+
+The server has no graphics card, no screen and no camera, so it gets its own package list. `pyproject.toml` asks for smaller builds of PyTorch (without graphics card support) and OpenCV (for computers without a screen), and `uv.lock` fixes the exact version of every package. On your own computer you install `requirements.txt` instead.
+
+To know where it runs, the app looks at the address of the page. If it isn't `localhost`, the app hides the webcam mode. It doesn't save uploaded photos.
+
+For nine test photos, one of each kind, the online version gave the same answers as my computer, each in about two seconds.
+
 ## Tech stack
 
 - **Classifier:** MobileNetV3 with PyTorch and torchvision, scikit-learn for the baseline, DINOv2 to find look-alike photos
 - **Object detection:** YOLOv8n with Ultralytics
 - **Images and webcam:** OpenCV, Pillow, NumPy
-- **App:** Python, Streamlit
+- **App:** Python, Streamlit, hosted on Streamlit Community Cloud
 
 ## Troubleshooting
 
