@@ -1,29 +1,29 @@
 # Smart Recycling Assistant
 
-> Show it a photo or your webcam, and it names the everyday objects it can see.
+> Show it a photo of waste, and it says what kind it is: plastic, paper, glass, metal or one of five more.
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-111F68?style=flat-square&logo=ultralytics&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 
-This Streamlit app finds objects in a picture with a YOLOv8 model, draws a box around each one and shows how sure it is. It is a first step toward an app that helps people sort their waste.
+This Streamlit app looks at a photo with two models. A classifier that I trained on 2,253 photos of real waste names the kind of waste, or says that it isn't sure. A YOLOv8 model also finds everyday objects and draws a box around each one.
 
-Today it recognizes 80 kinds of everyday objects, including bottles, cups, bananas and books. It doesn't tell you which bin they belong in yet.
+On photos of waste it had never seen, the classifier got **82%** right. [How I measured that](#how-good-is-it) matters as much as the number.
 
 ## Key features
 
-- Detects objects in JPG and PNG photos that you upload
-- Detects objects live through your computer's webcam
-- Draws a labeled box around each object and lists its confidence score
-- Includes trained weights, so you can use it without training anything
-- Uses the smallest YOLOv8 model, so it doesn't need a graphics card
+- Tells nine kinds of waste apart: cardboard, food, glass, metal, paper, plastic, textiles, vegetation and other trash
+- Shows its confidence and says "not sure" instead of guessing
+- Finds 80 kinds of everyday objects in photos and live through your webcam
+- Includes both trained models, so you can use it without training anything
+- Runs without a graphics card
 
 ## Screenshot
 
-<img src="docs/screenshot.jpg" width="640" alt="The app's result for a photo of a desk: tv 0.91, bottle 0.74, bowl 0.41, book 0.28 and teddy bear 0.26, each with a box around it">
-
-It finds the screen, the bottle and the bowl, but it takes the drink can on the shelf for a book. That's why training on photos of real waste comes next.
+<img src="docs/screenshot.jpg" width="640" alt="The app's result for a photo of a wine bottle: glass with 99% confidence. Below, the photo with a box around the bottle, labelled bottle 0.89">
 
 ## Quick start
 
@@ -72,16 +72,76 @@ It finds the screen, the bottle and the bowl, but it takes the drink can on the 
 
 **With a photo**
 
-1. Keep **Upload Image** selected and choose a JPG or PNG file. The `datasets/valid/images` folder has 20 pictures to try, such as `000000000643.jpg`, where it finds a bottle and a bowl.
-2. The app shows your photo with a box around each object. The list below it gives the name and a confidence score from 0 to 1.
+1. Keep **Upload Image** selected and choose a JPG or PNG file. It works best with a single item, photographed from above on a plain background.
+2. At the top you see the kind of waste and the confidence. Below, the app shows your photo with a box around each everyday object it found.
 
 **With a webcam**
 
 1. Select **Webcam** and tick **Start Webcam**.
-2. Hold an object in front of the camera.
+2. Hold an object in front of the camera. The app draws a box around it. The kind of waste is only shown for uploaded photos.
 3. Untick **Start Webcam** to stop.
 
-## About the model
+## How good is it?
+
+I trained two models on the same photos and compared them on the same 696 test photos, which neither had seen before.
+
+| Model | Accuracy | Macro F1 |
+| --- | --- | --- |
+| Always answering "Plastic" | 20.1% | 0.04 |
+| Baseline: colours and edges with logistic regression | 57.6% | 0.55 |
+| **MobileNetV3, fine-tuned (used in the app)** | **82.0%** | **0.82** |
+
+Macro F1 gives every kind the same weight, no matter how many photos it has. The test photos are only a sample: with others of the same type, the network would probably land between 77% and 87%.
+
+<img src="docs/confusion_matrix.png" width="560" alt="Confusion matrix of the network for the 696 test photos. 571 are on the diagonal and therefore right. The largest mix-up: 17 metal items were taken for plastic">
+
+**How to read it:** each row is what the photo really shows, each column is what the network said. The dark diagonal holds the right answers. The 17 in the row "Metal" and the column "Plastic" means that 17 metal items were taken for plastic.
+
+Most mistakes have a visible reason:
+
+- **Metal and plastic:** painted spray cans and tins look like plastic bottles and boxes.
+- **Vegetation and food:** green leaves look like lettuce, which counts as food.
+- **Paper and cardboard:** brown paper bags have the colour of cardboard.
+- **Vegetation and cardboard:** the network had never seen a heap of grass clippings, because my strict split had removed all similar photos.
+
+When the app is sure, you can rely on it more: it was sure about 64% of the test photos, and 96% of those answers were right.
+
+### What makes the test fair
+
+- **Repeated items are kept apart.** Many photos show the same item, such as one bottle from four sides. If I split the photos at random, a "model" that only copies the closest training photo already gets 91% right. So I drew whole blocks of about 20 photos in a row, left a gap between the parts and removed look-alikes from the training photos. Now copying gets 76%. A few repeats are still hidden, but far fewer than before.
+- **Published results can't be compared directly.** The authors of the photos reached [89.2%](https://www.mdpi.com/2078-2489/14/12/633) and a newer study [91.3%](https://link.springer.com/article/10.1007/s10791-026-10531-0), but both split the photos at random. With a random split, my network gets 88.0% of the validation photos right, with my split 85.6%.
+- **The background gives hints.** Each kind was photographed in different light. A model that sees only the four corners of a photo, mostly without the waste, still gets 45% right. During training I change the tint of the light at random, so it gives less away. Under a simulated warm lamp, the network still gets 80% of the test photos right.
+
+### What it can't do
+
+- All photos come from one landfill, taken from above on concrete. At home it will probably make more mistakes.
+- It always picks one of its nine kinds. For 5 of 128 everyday photos without waste, it was sure anyway.
+- It doesn't tell you which bin to use, because the rules differ from place to place.
+
+## Repeat the training
+
+Everything is in [notebooks/waste_classifier.ipynb](notebooks/waste_classifier.ipynb), with an explanation for each step. Training takes about 30 to 60 minutes on a laptop processor.
+
+1. Follow the quick start, then install the extra packages.
+
+   Windows:
+
+   ```powershell
+   venv\Scripts\python -m pip install -r requirements-training.txt
+   ```
+
+   macOS or Linux:
+
+   ```bash
+   venv/bin/python -m pip install -r requirements-training.txt
+   ```
+
+2. Download the photos from the [RealWaste page](https://archive.ics.uci.edu/dataset/908/realwaste) (656.6 MB) and unpack them into `data/realwaste`, so that there is a folder `data/realwaste/realwaste-main/RealWaste`.
+3. Open the notebook in VS Code or Jupyter, choose the Python from `venv` and run all cells. The first run also downloads the two pre-trained networks (about 110 MB).
+
+[notebooks/split.csv](notebooks/split.csv) lists which photo was used for training, validation or testing.
+
+## About the object detection
 
 The weights in `runs/detect/train2/weights/best.pt` come from YOLOv8n, fine-tuned on COCO128, a public sample of 128 photos (108 for training, 20 for validation).
 
@@ -96,20 +156,30 @@ Treat these numbers as optimistic. The set is very small, and the base model had
 
 ## Tech stack
 
-- **Model:** YOLOv8n with Ultralytics and PyTorch
-- **Images and webcam:** OpenCV, NumPy
+- **Classifier:** MobileNetV3 with PyTorch and torchvision, scikit-learn for the baseline, DINOv2 to find look-alike photos
+- **Object detection:** YOLOv8n with Ultralytics
+- **Images and webcam:** OpenCV, Pillow, NumPy
 - **App:** Python, Streamlit
 
 ## Troubleshooting
 
 - **The page shows "An Application Control policy has blocked this file":** Smart App Control on Windows 11 doesn't recognize the newest PyTorch release yet. Install an earlier one with `venv\Scripts\python -m pip install torch==2.9.1 torchvision==0.24.1`, then start the app again.
-- **The first photo takes a while:** the model loads on first use. The next photos are much faster.
+- **The first photo takes a while:** the models load on first use. The next photos are much faster.
 - **"Failed to grab frame from webcam":** close other apps that use the camera, then tick **Start Webcam** again.
 
 ## What's next
 
-- Train on photos of real waste, with classes such as plastic, paper, glass and metal
-- Show which bin each object belongs in
+- Test it with photos from my own kitchen
+- Add photos of painted metal and garden waste, where it makes the most mistakes
+- Show which bin each kind belongs in
+
+## Credits
+
+The photos are from **RealWaste** by Sam Single, Saeid Iranmanesh and Raad Raad, collected at the Whyte's Gully Waste and Resource Recovery facility in Wollongong, Australia. The photos in the notebook and in the screenshot come from this dataset too.
+
+- Dataset: Single, S., Iranmanesh, S., & Raad, R. (2023). RealWaste [Dataset]. UCI Machine Learning Repository. <https://doi.org/10.24432/C5SS4G>
+- Paper: [RealWaste: A Novel Real-Life Data Set for Landfill Waste Classification Using Deep Learning](https://www.mdpi.com/2078-2489/14/12/633), Information, 2023
+- License: the UCI page says CC BY 4.0, the authors' own README says CC BY-NC-SA 4.0. To be safe, use the photos and the classifier for non-commercial purposes only.
 
 ## Author
 
