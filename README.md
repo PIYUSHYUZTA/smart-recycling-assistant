@@ -93,14 +93,14 @@ I trained two models on the same photos and compared them on the same 696 test p
 
 Macro F1 gives every kind the same weight, no matter how many photos it has. The test photos are only a sample: with others of the same type, the network would probably land between 77% and 87%.
 
-<img src="docs/confusion_matrix.png" width="560" alt="Confusion matrix of the network for the 696 test photos. 571 are on the diagonal and therefore right. The largest mix-up: 17 metal items were taken for plastic">
+<img src="docs/confusion_matrix.png" width="560" alt="Confusion matrix of the network for the 696 test photos. 571 are on the diagonal and therefore right. The largest mix-up: 17 photos of metal were taken for plastic">
 
-**How to read it:** each row is what the photo really shows, each column is what the network said. The dark diagonal holds the right answers. The 17 in the row "Metal" and the column "Plastic" means that 17 metal items were taken for plastic.
+**How to read it:** each row is what the photo really shows, each column is what the network said. The dark diagonal holds the right answers. The biggest mix-up is in the row "Metal" and the column "Plastic": 17 photos of metal were taken for plastic.
 
 Most mistakes have a visible reason:
 
-- **Metal and plastic:** painted spray cans and tins look like plastic bottles and boxes.
-- **Vegetation and food:** green leaves look like lettuce, which counts as food.
+- **Metal and plastic:** probably the shape. A deodorant can looks like a plastic bottle, a small aluminium dish like a plastic cup. I tested this by cutting the 17 photos into tiles and shuffling them. Without the shape, the network called these items metal in more than half of the cases.
+- **Vegetation and food:** the kinds overlap. Lettuce counts as food, a similar leaf from the garden as vegetation.
 - **Paper and cardboard:** brown paper bags have the colour of cardboard.
 - **Vegetation and cardboard:** the network had never seen a heap of grass clippings, because my strict split had removed all similar photos.
 
@@ -170,7 +170,7 @@ Treat these numbers as optimistic. The set is very small, and the base model had
 ## What's next
 
 - Test it with photos from my own kitchen
-- Add photos of painted metal and garden waste, where it makes the most mistakes
+- Add more photos of metal packaging and garden waste, two common sources of mistakes
 - Show which bin each kind belongs in
 
 ## Credits
