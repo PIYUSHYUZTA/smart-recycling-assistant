@@ -1,11 +1,24 @@
+import os
+
+os.environ["YOLO_AUTOINSTALL"] = "false"  # otherwise Ultralytics installs an extra package when a photo can't be read
+
 import streamlit as st
 import cv2
+from PIL import Image
 from ultralytics import YOLO
 import numpy as np
 
-# Load your custom-trained YOLOv8 model
+from waste_model import WasteClassifier
+
+
+@st.cache_resource
+def load_models():
+    """Load both models once and keep them: YOLOv8 finds objects, the classifier names the kind of waste."""
+    return YOLO('runs/detect/train2/weights/best.pt'), WasteClassifier()
+
+
 try:
-    model = YOLO('runs/detect/train2/weights/best.pt')
+    model, classifier = load_models()
 except Exception as e:
     st.error(f"Error loading model: {e}")
     st.stop()
@@ -18,7 +31,25 @@ option = st.radio("Choose input method:", ("Upload Image", "Webcam"))
 if option == "Upload Image":
     uploaded_file = st.file_uploader("Choose an image...", type=["jpg", "jpeg", "png"])
     if uploaded_file is not None:
+        # Name the kind of waste
+        try:
+            ranking, sure = classifier(Image.open(uploaded_file))
+        except (OSError, Image.DecompressionBombError):  # not a photo, damaged or far too large
+            st.error("This file can't be read as a photo. Please try another one.")
+            st.stop()
+        kind, confidence = ranking[0]
+        st.subheader("Kind of waste")
+        if sure:
+            st.success(f"**{kind}** ({confidence:.0%} confidence)")
+        else:
+            st.warning(
+                f"**Not sure.** My best guesses are {kind} ({confidence:.0%}) and {ranking[1][0]} ({ranking[1][1]:.0%}). "
+                "Try a photo that shows a single item from above on a plain background."
+            )
+        st.caption("The model knows nine kinds of waste and always picks one of them, even if the photo shows something else.")
+
         # Convert the file to an opencv image
+        uploaded_file.seek(0)
         file_bytes = np.asarray(bytearray(uploaded_file.read()), dtype=np.uint8)
         image = cv2.imdecode(file_bytes, 1)
         
@@ -32,6 +63,7 @@ if option == "Upload Image":
         annotated_image_rgb = cv2.cvtColor(annotated_image, cv2.COLOR_BGR2RGB)
         
         # Display the result
+        st.subheader("Objects in the photo")
         st.image(annotated_image_rgb, caption="Detected Objects")
         
         # Show detections
