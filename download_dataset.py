@@ -2,8 +2,12 @@ from roboflow import Roboflow
 import shutil
 import os
 
-# Initialize Roboflow
-rf = Roboflow(api_key="rf_T7BrFOV8dZ0MFXArdQlDsD0vDYr2")  # Using a public API key for demo
+# Your key comes from your Roboflow account settings. Never write it in this file.
+api_key = os.environ.get("ROBOFLOW_API_KEY")
+if not api_key:
+    raise SystemExit("First set the ROBOFLOW_API_KEY environment variable to your own Roboflow key.")
+
+rf = Roboflow(api_key=api_key)
 project = rf.workspace("waste-classification").project("waste-classification-yolov8")
 dataset = project.version(1).download("yolov8")
 
